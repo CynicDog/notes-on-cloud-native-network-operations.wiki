@@ -1,5 +1,7 @@
 Docker-native Interpretation on Logs and Telemetry by [Phil Wilkins](https://github.com/mp3monster). 
 
+<img alt="image" src="https://github.com/user-attachments/assets/2755acd2-9511-44a3-ba0a-2ab70ad64567" />
+
 ## Defining a Fluent Bit Pipeline with CLI and Running in Docker
 
 This section demonstrates how to define a basic Fluent Bit monitoring pipeline entirely through command-line arguments. It uses the `dummy` input plugin to simulate log data and the `stdout` output plugin to display results, showing how inputs, tags, and outputs can be wired together without a config file—useful for quick testing or embedding in Kubernetes pod specs.
