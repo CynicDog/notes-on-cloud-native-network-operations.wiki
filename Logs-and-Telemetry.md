@@ -134,8 +134,6 @@ Create a config file `hello-world-variable.conf` with this content:
 
 Here, `${myTag}` will be replaced with the value of the environment variable `myTag` at Fluent Bit startup.
 
-### 2. Run Fluent Bit in Docker with the Environment Variable Set
-
 Set the environment variable and run Fluent Bit with the config:
 
 ```bash
@@ -148,7 +146,7 @@ docker run --rm \
 
 > This command passes the environment variable `myTag=my-dummy-tag` into the container, which Fluent Bit references in the config. The output logs will be tagged with `my-dummy-tag` instead of a hardcoded value.
 
-### 3. Using `@set` to Define or Override Environment Variables Inside Config
+### 2. Using `@set` to Define or Override Environment Variables Inside Config
 
 You can also set or override env vars inside the config file itself using the `@set` directive.
 
