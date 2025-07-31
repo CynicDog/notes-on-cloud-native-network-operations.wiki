@@ -152,13 +152,17 @@ You can also set or override env vars inside the config file itself using the `@
 
 Example: copy `hello-world-variable.conf` to `hello-world-variable2.conf` and add this as the first line:
 
-```ini
-@set myTag=NotTesting
+```conf
+@set myTag=my-dummy-tag
 
 [INPUT]
     Name        dummy
     Tag         ${myTag}
-    Dummy       {"hello":"my world"}
+    Dummy       {"hello": "my world"}
+
+[OUTPUT]
+    Name        stdout
+    Match       *
 ```
 
 Run this config without setting `myTag` via Docker env:
