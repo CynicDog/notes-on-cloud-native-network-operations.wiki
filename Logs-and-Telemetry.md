@@ -74,7 +74,31 @@ For example, you might have a main config file `hello-world-includes.conf`:
 ```conf
 @include hello-world-input.conf
 @include hello-world-output.conf
-````
+```
+
+With the included files containing these configurations:
+
+**`hello-world-input.conf`**
+
+```ini
+[INPUT]
+    Name        dummy
+    Tag         dummy1
+    Dummy       {"hello":"my world"}
+
+[INPUT]
+    Name        dummy
+    Tag         dummy2
+    Dummy       {"more":"stuff"}
+```
+
+**`hello-world-output.conf`**
+
+```ini
+[OUTPUT]
+    Name        stdout
+    Match       *
+```
 
 You can run Fluent Bit using this combined configuration in Docker by mounting your config directory and specifying the main file:
 
@@ -86,65 +110,4 @@ docker run --rm \
 ```
 
 > This command runs Fluent Bit inside a container, loading the main config file that includes other partial configs. It replicates the behavior of a single large config while keeping files modular and easier to maintain.
-
-### Creating Dynamic Configurations by Swapping Included Files
-
-You can create environment-specific configs by swapping included files without changing the main config. For example, maintain two versions of a CPU input config (`Linux-cpu.conf` and `noLinux-cpu.conf`) and link or copy the appropriate one as `cpu.conf`:
-
-```bash
-# On Linux:
-ln -sf Linux-cpu.conf cpu.conf
-
-# On non-Linux:
-cp noLinux-cpu.conf cpu.conf
-```
-
-Then your main config includes:
-
-```conf
-@include cpu.conf
-```
-
-Run Fluent Bit with:
-
-```bash
-docker run --rm \
-  -v $(pwd)/conf/:/fluent-bit/etc/ \
-  fluent/fluent-bit:latest \
-  -c /fluent-bit/etc/hello-world-includes.conf
-```
-
-> Swapping `cpu.conf` changes behavior dynamically based on the deployment environment without modifying the core configuration.
-
-### Testing Stub Inclusions and Dynamic Behavior
-
-To simulate dynamic inclusion, create `hello-world-includes2.conf` by copying the original and adding:
-
-```conf
-@include dynamic.conf
-```
-
-Prepare an empty `stub.conf` (for Windows) and:
-
-```bash
-# Linux:
-ln -sf stub.conf dynamic.conf
-```
-
-Run Fluent Bit with:
-
-```bash
-docker run --rm \
-  -v $(pwd)/conf/:/fluent-bit/etc/ \
-  fluent/fluent-bit:latest \
-  -c /fluent-bit/etc/hello-world-includes2.conf
-```
-
-Initially, logs match the original. Now replace `dynamic.conf` with a version that adds an extra dummy input producing tagged output (e.g., `tag stubby`). Rerun the same command to see additional logs without changing your main config.
-
-> This method demonstrates how you can toggle or extend Fluent Bit’s behavior through included config files, ideal for managing environment-specific or conditional monitoring setups.
-
-### Important Note
-
-Avoid using wildcards like `@include FBInclusion*.conf` because the inclusion order is not guaranteed, potentially causing unpredictable configuration behavior.
 
