@@ -125,7 +125,11 @@ Create a config file `hello-world-variable.conf` with this content:
 [INPUT]
     Name        dummy
     Tag         ${myTag}
-    Dummy       {"hello":"my world"}
+    Dummy       {"hello": "my world"}
+
+[OUTPUT]
+    Name        stdout
+    Match       *
 ```
 
 Here, `${myTag}` will be replaced with the value of the environment variable `myTag` at Fluent Bit startup.
@@ -137,9 +141,9 @@ Set the environment variable and run Fluent Bit with the config:
 ```bash
 docker run --rm \
   -e myTag=my-dummy-tag \
-  -v $(pwd)/conf/:/fluent-bit/etc/ \
+  -v .\hello-world-variable.conf:/fluent-bit/etc/variable.conf \
   fluent/fluent-bit:latest \
-  -c /fluent-bit/etc/hello-world-variable.conf
+  --config=/fluent-bit/etc/variable.conf
 ```
 
 > This command passes the environment variable `myTag=my-dummy-tag` into the container, which Fluent Bit references in the config. The output logs will be tagged with `my-dummy-tag` instead of a hardcoded value.
