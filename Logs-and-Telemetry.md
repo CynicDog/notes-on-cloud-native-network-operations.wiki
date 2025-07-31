@@ -111,3 +111,61 @@ docker run --rm \
 
 > This command runs Fluent Bit inside a container, loading the main config file that includes other partial configs. It replicates the behavior of a single large config while keeping files modular and easier to maintain.
 
+## Using Environment Variables in Fluent Bit Configurations and Running in Docker
+
+Fluent Bit supports referencing environment variables inside its configuration files to make setups more dynamic and portable across environments.
+
+For example, you might want to change the log **tag** based on an environment variable instead of hardcoding it—allowing you to reuse the same config in development, staging, and production with different tags.
+
+### 1. Defining and Using an Environment Variable in Fluent Bit Config
+
+Create a config file `hello-world-variable.conf` with this content:
+
+```conf
+[INPUT]
+    Name        dummy
+    Tag         ${myTag}
+    Dummy       {"hello":"my world"}
+```
+
+Here, `${myTag}` will be replaced with the value of the environment variable `myTag` at Fluent Bit startup.
+
+### 2. Run Fluent Bit in Docker with the Environment Variable Set
+
+Set the environment variable and run Fluent Bit with the config:
+
+```bash
+docker run --rm \
+  -e myTag=my-dummy-tag \
+  -v $(pwd)/conf/:/fluent-bit/etc/ \
+  fluent/fluent-bit:latest \
+  -c /fluent-bit/etc/hello-world-variable.conf
+```
+
+> This command passes the environment variable `myTag=my-dummy-tag` into the container, which Fluent Bit references in the config. The output logs will be tagged with `my-dummy-tag` instead of a hardcoded value.
+
+### 3. Using `@set` to Define or Override Environment Variables Inside Config
+
+You can also set or override env vars inside the config file itself using the `@set` directive.
+
+Example: copy `hello-world-variable.conf` to `hello-world-variable2.conf` and add this as the first line:
+
+```ini
+@set myTag=NotTesting
+
+[INPUT]
+    Name        dummy
+    Tag         ${myTag}
+    Dummy       {"hello":"my world"}
+```
+
+Run this config without setting `myTag` via Docker env:
+
+```bash
+docker run --rm \
+  -v $(pwd)/conf/:/fluent-bit/etc/ \
+  fluent/fluent-bit:latest \
+  -c /fluent-bit/etc/hello-world-variable2.conf
+```
+> The `@set` overrides any OS-level environment variable and sets `myTag` to `NotTesting`, so the logs will be tagged accordingly.
+
