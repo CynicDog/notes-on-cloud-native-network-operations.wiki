@@ -1,6 +1,6 @@
 Docker-native Interpretation on Logs and Telemetry by [Phil Wilkins](https://github.com/mp3monster). 
 
-<img width="2643" height="2447" alt="image" src="https://github.com/user-attachments/assets/8133102a-7dbf-46d4-a304-6b8a3fd1c2f8" />
+<img alt="image" src="https://github.com/user-attachments/assets/8133102a-7dbf-46d4-a304-6b8a3fd1c2f8" />
 
 ## Defining a Fluent Bit Pipeline with CLI and Running in Docker
 
