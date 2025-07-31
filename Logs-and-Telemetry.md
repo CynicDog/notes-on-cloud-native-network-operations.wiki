@@ -16,42 +16,13 @@ docker run --rm fluent/fluent-bit:latest \
 
 > This command runs Fluent Bit in a container with two dummy inputs generating fake JSON logs (`{"hello":"my world"}` and `{"more":"stuff"}`), and outputs them to the console using the `stdout` plugin. It's a quick way to test Fluent Bit's pipeline behavior without needing configuration files.
 
-## YAML Configuration Style and Attribute Naming in Fluent Bit
+## YAML Pipelines, Attribute Naming, and Multiple Outputs in Fluent Bit
 
-This section explains how Fluent Bit bridges the stylistic gap between its traditional snake\_case configuration keys and Kubernetes’ camelCase conventions. When writing configurations in Kubernetes YAML files, Fluent Bit supports both styles—so `log_level` and `logLevel` are interpreted as the same setting. This dual-style support avoids confusion and helps maintain readability whether you're configuring Fluent Bit directly or embedding it inside a Kubernetes manifest.
+This section explores Fluent Bit's YAML-based configuration style, which modernizes and simplifies how you define inputs, outputs, and service-level settings. Fluent Bit traditionally uses `snake_case` for attribute names, while Kubernetes prefers `camelCase`. Fluent Bit supports both styles for compatibility—so `log_level` and `logLevel` are treated as the same. In practice, you'll use `snake_case` inside Fluent Bit YAML files, and `camelCase` when embedding configurations in Kubernetes manifests.
 
-Here's an example YAML-based pipeline using environment variables and two dummy inputs:
+Beyond style, the YAML schema introduces a flexible `pipeline` structure that groups inputs and outputs, making complex configurations easier to read and manage. It also supports **multiple output channels**, enabling logs to be routed to several destinations at once—for example, printing to the console and exporting in JSON simultaneously.
 
-```yaml
-env:
-  flush_interval: 1
-
-service:
-  flush: ${flush_interval}
-  log_level: info
-
-pipeline:
-  inputs:
-    - name: dummy
-      dummy: '{ "hello": "my world" }'
-      tag: dummy1
-
-    - name: dummy
-      dummy: '{ "more": "stuff" }'
-      tag: dummy2
-
-  outputs:
-    - name: stdout
-      match: "*"
-```
-
-> This YAML config defines a Fluent Bit pipeline using snake\_case keys while still remaining compatible with Kubernetes' expectations. Two dummy inputs simulate log events and send them to stdout. The use of `${flush_interval}` shows how environment variables can be injected into the configuration, and the pipeline format enables grouping inputs and outputs for readability and structure.
-
-## Using Multiple Output Channels in Fluent Bit YAML Configuration
-
-This section introduces how Fluent Bit supports **multiple output channels**, allowing logs to be routed to several destinations in parallel. This is useful when, for example, you want logs to go to both a centralized storage (like Elasticsearch or Datadog) and to standard output for immediate inspection. Each output uses a `match` rule, typically based on the tag, to determine which logs it should process.
-
-Here's an extended YAML configuration showing two outputs:
+Here’s a full YAML config demonstrating these features:
 
 ```yaml
 env:
@@ -81,4 +52,16 @@ pipeline:
       json_date_format: iso8601
 ```
 
-> This configuration routes all logs to two separate `stdout` outputs. The first uses Fluent Bit’s default internal format, while the second formats the logs as JSON with ISO 8601 timestamps. This demonstrates how multiple outputs can be used simultaneously to target different formats, destinations, or downstream systems, depending on your operational needs.
+> This YAML configuration defines a Fluent Bit pipeline that uses snake\_case keys, simulates two dummy inputs, and routes logs to two different outputs: the default internal format and JSON with ISO 8601 timestamps. It demonstrates variable injection (`${flush_interval}`) and multiple outputs—useful for testing, debugging, or sending logs to different consumers simultaneously.
+
+To run this configuration with Fluent Bit in Docker:
+
+```bash
+docker run --rm \
+  -v $(pwd)/fluentbit-pipeline.yaml:/fluent-bit/etc/fluent-bit.yaml \
+  fluent/fluent-bit:latest \
+  --config=/fluent-bit/etc/fluent-bit.yaml
+```
+
+> This command mounts your custom YAML config file into the container and runs Fluent Bit with it. You’ll see log output every second from both dummy sources, in two formats, illustrating how Fluent Bit processes and routes events in parallel.
+
