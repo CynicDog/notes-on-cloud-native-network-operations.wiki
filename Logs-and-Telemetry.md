@@ -184,8 +184,6 @@ docker run --rm \
 
 Many teams mistakenly treat "no logs" as a sign that everything is fine. But in reality, it may mean your logging agent (like Fluent Bit) has silently crashed or is stuck. Health checks help catch these silent failures by externally verifying that Fluent Bit is still up and processing events correctly.
 
-### 1. Enabling the Fluent Bit Web Server and Health Check Endpoint
-
 To expose health status via HTTP, you must enable Fluent Bit’s internal web server in the `[SERVICE]` section:
 
 ```conf
