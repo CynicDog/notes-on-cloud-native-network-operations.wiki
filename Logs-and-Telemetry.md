@@ -177,7 +177,6 @@ docker run --rm \
 ```
 > The `@set` overrides any OS-level environment variable and sets `myTag` to `NotTesting`, so the logs will be tagged accordingly.
 
-
 ## Health Checks in Fluent Bit
 
 ### Why Health Checks Matter
@@ -217,3 +216,18 @@ You can test the health check locally with:
 ```bash
 curl http://localhost:2020/api/v1/health
 ```
+
+### Other HTTP Server Endpoints
+
+Once the web server is enabled (`http_server on`), Fluent Bit exposes several useful endpoints under `/api/v1/`:
+
+| Endpoint                     | Purpose                                        | Example                                                       |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| `/health`                    | Reports overall health status                  | `curl http://localhost:2020/api/v1/health`                    |
+| `/metrics`                   | Exposes internal metrics (counters, etc.)      | `curl http://localhost:2020/api/v1/metrics`                   |
+| `/metrics?format=prometheus` | Prometheus-formatted metrics                   | `curl http://localhost:2020/api/v1/metrics?format=prometheus` |
+| `/config`                    | Dumps the full parsed configuration            | `curl http://localhost:2020/api/v1/config`                    |
+| `/plugins`                   | Lists loaded input/output/filter plugins       | `curl http://localhost:2020/api/v1/plugins`                   |
+| `/pipeline/inputs`           | Shows real-time state of input plugins (v2.1+) | `curl http://localhost:2020/api/v1/pipeline/inputs`           |
+
+These APIs provide insights into Fluent Bit’s runtime behavior, which can be valuable for diagnostics, debugging, and monitoring integrations (e.g., Prometheus, Grafana, custom dashboards).
