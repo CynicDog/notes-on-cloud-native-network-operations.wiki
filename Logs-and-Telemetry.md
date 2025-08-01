@@ -177,3 +177,47 @@ docker run --rm \
 ```
 > The `@set` overrides any OS-level environment variable and sets `myTag` to `NotTesting`, so the logs will be tagged accordingly.
 
+
+## Health Checks in Fluent Bit
+
+### Why Health Checks Matter
+
+Many teams mistakenly treat "no logs" as a sign that everything is fine. But in reality, it may mean your logging agent (like Fluent Bit) has silently crashed or is stuck. Health checks help catch these silent failures by externally verifying that Fluent Bit is still up and processing events correctly.
+
+### 1. Enabling the Fluent Bit Web Server and Health Check Endpoint
+
+To expose health status via HTTP, you must enable Fluent Bit’s internal web server in the `[SERVICE]` section:
+
+```conf
+[SERVICE]
+    flush                    1
+    log_level                info
+    http_server              on
+    http_port                2020
+    health_check             on
+    hc_errors_count          10
+    hc_retry_failure_count   10
+    hc_period                60
+```
+
+> This configuration exposes a `/api/v1/health` endpoint on port `2020`. If Fluent Bit sees more than 10 output errors or retry failures within a 60-second window, it reports itself as unhealthy.
+
+You can test the health check locally with:
+
+```bash
+curl http://localhost:2020/api/v1/health
+```
+
+### 2. Running Fluent Bit with Health Checks in Docker
+
+To run Fluent Bit in Docker with the health check enabled and the web port exposed:
+
+```bash
+docker run --rm \
+  -p 2020:2020 \
+  -v $(pwd)/hello-world-server.conf:/fluent-bit/etc/fluent-bit.conf \
+  fluent/fluent-bit:latest \
+  -c /fluent-bit/etc/fluent-bit.conf
+```
+
+> This binds port `2020` from the container to your host, so you (or monitoring tools) can check health status using `curl` or HTTP probes externally.
