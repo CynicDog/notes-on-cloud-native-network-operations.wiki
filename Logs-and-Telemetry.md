@@ -202,14 +202,6 @@ To expose health status via HTTP, you must enable Fluent Bit’s internal web se
 
 > This configuration exposes a `/api/v1/health` endpoint on port `2020`. If Fluent Bit sees more than 10 output errors or retry failures within a 60-second window, it reports itself as unhealthy.
 
-You can test the health check locally with:
-
-```bash
-curl http://localhost:2020/api/v1/health
-```
-
-### 2. Running Fluent Bit with Health Checks in Docker
-
 To run Fluent Bit in Docker with the health check enabled and the web port exposed:
 
 ```bash
@@ -221,3 +213,9 @@ docker run --rm \
 ```
 
 > This binds port `2020` from the container to your host, so you (or monitoring tools) can check health status using `curl` or HTTP probes externally.
+
+You can test the health check locally with:
+
+```bash
+curl http://localhost:2020/api/v1/health
+```
